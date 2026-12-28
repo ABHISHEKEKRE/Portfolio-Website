@@ -30,9 +30,9 @@ export function activation({ phase, hit, tick }) {
     if (attention) return true
     return project ? i === target : spinning && noise(i + 50 + tick * 37) < 0.25
   }
-  const node = (side, layer, i, count) => {
+  const node = (side, layer, i, count, layers) => {
     if (side === INPUT && layer === 0) return input(i)
-    if (side === OUTPUT && layer === 3) return output(i)
+    if (side === OUTPUT && layer === layers - 1) return output(i)
     if (attention) return true
     const key = side * 100 + layer * 30 + i
     if (!project) return noise(key + tick * 17) < (spinning ? 0.3 : 0.2)
@@ -55,7 +55,7 @@ export function activation({ phase, hit, tick }) {
  */
 function sidePaths(layers, side, node, maxSlope) {
   const port = side === INPUT ? layers.length - 1 : 0
-  const isLit = (l, i) => l === port || node(side, l, i, layers[l].length)
+  const isLit = (l, i) => l === port || node(side, l, i, layers[l].length, layers.length)
   const paths = { edges: '', lit: '', nodes: '', litNodes: '' }
 
   layers.forEach((layer, l) => {
@@ -80,8 +80,8 @@ export function networkPaths(node) {
   const wide = Object.fromEntries(Object.keys(wideIn).map((k) => [k, wideIn[k] + wideOut[k]]))
   return {
     wide,
-    narrowIn: sidePaths(layout.narrow[INPUT], INPUT, node, 1),
-    narrowOut: sidePaths(layout.narrow[OUTPUT], OUTPUT, node, 1),
+    narrowIn: sidePaths(layout.narrow[INPUT], INPUT, node, 0.14),
+    narrowOut: sidePaths(layout.narrow[OUTPUT], OUTPUT, node, 0.17),
   }
 }
 
@@ -97,4 +97,12 @@ export const inputLabels = layout.wide[INPUT][0].map(([x, y]) => ({
 export const outputLabels = layout.wide[OUTPUT][3].map(([x, y]) => ({
   left: percent(((x + 4) / WIDTH) * 100),
   top: percent((y / HEIGHT) * 100),
+}))
+
+/** The phone layout runs from top to bottom, so its input labels stand above the nodes. */
+export const PHONE_IN = { width: 360, height: 124 }
+export const PHONE_OUT = { width: 360, height: 148 }
+export const phoneInputLabels = layout.narrow[INPUT][0].map(([x, y]) => ({
+  left: percent((x / PHONE_IN.width) * 100),
+  top: percent((y / PHONE_IN.height) * 100),
 }))
