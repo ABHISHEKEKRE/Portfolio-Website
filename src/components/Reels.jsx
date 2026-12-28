@@ -1,7 +1,7 @@
 import { projects } from '../content.js'
 import ProjectLinks from './ProjectLinks.jsx'
 
-function Reel({ letters, rolling, index, pace }) {
+function Reel({ letters, rolling, index }) {
   const offset = rolling ? (-100 * (letters.length - 1)) / letters.length : 0
   return (
     <div className="cell">
@@ -10,9 +10,7 @@ function Reel({ letters, rolling, index, pace }) {
         style={{
           height: `${letters.length * 100}%`,
           transform: `translateY(${offset}%)`,
-          transition: rolling
-            ? `transform ${pace.first + index * pace.step}ms cubic-bezier(.2,.7,.25,1)`
-            : 'none',
+          transition: rolling ? `transform ${900 + index * 135}ms cubic-bezier(.2,.7,.25,1)` : 'none',
         }}
       >
         {letters.map((letter, i) => (
@@ -45,18 +43,11 @@ function Attention() {
   )
 }
 
-function Screen({ phase, hit, touring }) {
+function Screen({ phase, hit }) {
   if (phase === 'idle') return <p>Twelve skills go in. Spin to see what comes out.</p>
   if (phase === 'spin') return <p className="mut">Weighing the inputs</p>
   if (hit === 'attention') return <Attention />
   const project = projects[hit]
-  if (touring) {
-    return (
-      <p>
-        <strong>{project.name}.</strong> {project.category}
-      </p>
-    )
-  }
   return (
     <div>
       <p>
@@ -68,17 +59,17 @@ function Screen({ phase, hit, touring }) {
 }
 
 export default function Reels({ state, onSpin }) {
-  const { phase, hit, word, shifted, strips, rolling, pace, touring } = state
+  const { phase, hit, word, shifted, strips, rolling } = state
   const reels = strips ?? word.map((letter) => [letter])
   return (
     <div className="mach">
       <div className={shifted ? 'reels shifted' : 'reels'} aria-hidden="true">
         {reels.map((letters, i) => (
-          <Reel key={i} index={i} letters={letters} rolling={rolling} pace={pace} />
+          <Reel key={i} index={i} letters={letters} rolling={rolling} />
         ))}
       </div>
-      <div className="res" aria-live={touring ? 'off' : 'polite'}>
-        <Screen phase={phase} hit={hit} touring={touring} />
+      <div className="res" aria-live="polite">
+        <Screen phase={phase} hit={hit} />
       </div>
       <button type="button" className="spin" onClick={onSpin}>
         Spin
