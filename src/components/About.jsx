@@ -21,7 +21,10 @@ export default function About() {
                   {issuer}
                   {url && (
                     <>
-                      . <a href={url}>Verify on Credly</a>
+                      .{' '}
+                      <a href={url} target="_blank" rel="noopener">
+                        Verify on Credly
+                      </a>
                     </>
                   )}
                 </p>
