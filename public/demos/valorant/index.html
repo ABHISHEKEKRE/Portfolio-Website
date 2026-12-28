@@ -18,12 +18,14 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 canvas{max-width:100%;border-radius:10px;border:1px solid var(--line);display:block;background:#fff}
 #status{min-height:26px;font-weight:600}progress{width:100%;accent-color:var(--pink)}
 [hidden]{display:none!important}
-</style></head><body><main>
+</style><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head><body><main>
 <p class="mute"><a href="/">Back to Abhishek Ekre's portfolio</a></p>
 <h1>Valorant agent detection</h1>
 <p>A YOLOv8 model I trained on screenshots I labelled myself. It finds eight agents: Cypher, Fade, Jett, Phoenix, Raze, Reyna, Sage and Sova.</p>
 <p class="mute">It runs in your browser, so your image never leaves your device. The first run downloads the model (44 MB).
-<a href="https://github.com/ABHISHEKEKRE/Valorant-Agent-Detection-Model">View the code</a></p>
+<a href="https://github.com/ABHISHEKEKRE/Valorant-Agent-Detection-Model" target="_blank" rel="noopener">View the code</a></p>
 <div class="row samples" id="samples">
 <button aria-label="Try sample 1"><img src="sample1.jpg" alt=""></button>
 <button aria-label="Try sample 2"><img src="sample2.jpg" alt=""></button>
@@ -32,7 +34,7 @@ canvas{max-width:100%;border-radius:10px;border:1px solid var(--line);display:bl
 <div id="status" role="status">Pick a sample or upload a screenshot.</div>
 <progress id="bar" max="1" value="0" hidden></progress>
 <canvas id="out" hidden></canvas>
-<p class="mute" style="margin-top:28px">Sample screenshots: <a href="https://universe.roboflow.com/daniels-magonis-0pjzx/valorant-9ufcp">valorant dataset by Daniels Magonis</a>, CC BY 4.0, unchanged. Fan project, not affiliated with Riot Games.</p>
+<p class="mute" style="margin-top:28px">Sample screenshots: <a href="https://universe.roboflow.com/daniels-magonis-0pjzx/valorant-9ufcp" target="_blank" rel="noopener">valorant dataset by Daniels Magonis</a>, CC BY 4.0, unchanged. Fan project, not affiliated with Riot Games.</p>
 </main>
 <script type="module">
 const CDN='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
