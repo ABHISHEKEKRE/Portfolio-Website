@@ -8,16 +8,20 @@ const TICK_MS = 165
 
 const randomLetter = () => LETTERS[Math.floor(Math.random() * LETTERS.length)]
 
-/** Centres a word on the reels. */
+/** Puts a word in the middle of the reels. */
 const toRow = (word) => {
   const left = Math.floor((REELS - word.length) / 2)
   return (' '.repeat(left) + word).padEnd(REELS, ' ').split('')
 }
 
+/** A word with an even number of letters sits half a reel to the left, so the reels move to centre it. */
+const needsShift = (word) => word.length % 2 === 0
+
 const start = {
   phase: 'idle', // idle, spin or done
   hit: null, // 'attention' or a project key
   word: toRow('SPIN ME'),
+  shifted: false,
   strips: null, // letters on each reel while it spins
   rolling: false,
   tick: 1, // changes which nodes flicker during a spin
@@ -39,8 +43,10 @@ export default function useReels() {
 
   const land = (hit) => {
     if (busy.current) return
-    const word = toRow(hit === 'attention' ? 'ATTENTION' : projects[hit].reelWord)
-    const done = { ...start, phase: 'done', hit, word }
+    const text = hit === 'attention' ? 'ATTENTION' : projects[hit].reelWord
+    const word = toRow(text)
+    const shifted = needsShift(text)
+    const done = { ...start, phase: 'done', hit, word, shifted }
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setState(done)
@@ -57,7 +63,7 @@ export default function useReels() {
 
     busy.current = true
     timers.current = []
-    patch({ phase: 'spin', strips, rolling: false })
+    patch({ phase: 'spin', strips, shifted, rolling: false })
     later(50, { rolling: true })
     for (let t = 1; t < 12; t++) later(50 + t * TICK_MS, { tick: t + 1 })
     timers.current.push(
