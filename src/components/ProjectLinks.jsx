@@ -10,7 +10,13 @@ export default function ProjectLinks({ project }) {
       {LINKS.map(
         ([key, label]) =>
           project[key] && (
-            <a key={key} href={project[key]} aria-label={`${project.name} ${label.toLowerCase()}`}>
+            <a
+              key={key}
+              href={project[key]}
+              target="_blank"
+              rel="noopener"
+              aria-label={`${project.name} ${label.toLowerCase()}`}
+            >
               {label}
             </a>
           ),
