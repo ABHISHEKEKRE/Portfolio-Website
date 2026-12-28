@@ -56,11 +56,11 @@ function Screen({ phase, hit }) {
 }
 
 export default function Reels({ state, onSpin }) {
-  const { phase, hit, word, strips, rolling } = state
+  const { phase, hit, word, shifted, strips, rolling } = state
   const reels = strips ?? word.map((letter) => [letter])
   return (
     <div className="mach">
-      <div className="reels" aria-hidden="true">
+      <div className={shifted ? 'reels shifted' : 'reels'} aria-hidden="true">
         {reels.map((letters, i) => (
           <Reel key={i} index={i} letters={letters} rolling={rolling} />
         ))}
