@@ -23,7 +23,9 @@ button.bar:hover{background:var(--bg)}div.bar{cursor:default}
 svg{display:block;width:100%;height:240px;overflow:visible}#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:7px 10px;font-size:13px;z-index:5;max-width:280px}
 details{margin-top:14px}summary{cursor:pointer;font-weight:600}table{border-collapse:collapse;font-size:14px;margin:10px 0}th,td{text-align:left;padding:5px 14px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}.wrap{overflow-x:auto}
 [hidden]{display:none!important}@media(max-width:900px){.three{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.kpis b{font-size:23px}}
-</style></head><body><main>
+</style><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head><body><main>
 <p class="mute"><a href="/">Back to Abhishek Ekre's portfolio</a></p>
 <h1>Online gift shop: sales and customers</h1>
 <p class="mute">A UK online retailer, 1 December 2010 to 9 December 2011. Champions are 19% of the customers with an ID and bring in 64% of their revenue.</p>
@@ -45,8 +47,8 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600}table{border-coll
 <tr><td>At risk</td><td>73 or more days ago</td><td>3 or more</td></tr><tr><td>Lapsed</td><td>73 or more days ago</td><td>1-2</td></tr></table></div>
 <p class="mute">These are fixed rules based on RFM (recency, frequency, monetary value), counted back from 10 December 2011. They are not a machine learning model. They were added for this dashboard and are not in the original notebook.</p></details>
 <details class="card"><summary>How the data was cleaned</summary><p style="margin-top:10px">519,777 of 541,909 rows remain. I removed duplicates, cancellations, rows with no positive quantity or price, postage and fees, and sales that were later cancelled in full. 15% of revenue has no customer ID, so it counts in the totals but not in the segment shares.</p>
-<p>The steps are in <a href="prepare_data.py">prepare_data.py</a> and <a href="build_dashboard_data.py">build_dashboard_data.py</a>.</p></details>
-<p class="mute" style="margin-top:20px">Data: Chen, D. (2015), <a href="https://archive.ics.uci.edu/dataset/352/online+retail">Online Retail</a>, UCI Machine Learning Repository, CC BY 4.0. Cleaned and summarised.</p>
+<p>The steps are in <a href="prepare_data.py" target="_blank" rel="noopener">prepare_data.py</a> and <a href="build_dashboard_data.py" target="_blank" rel="noopener">build_dashboard_data.py</a>.</p></details>
+<p class="mute" style="margin-top:20px">Data: Chen, D. (2015), <a href="https://archive.ics.uci.edu/dataset/352/online+retail" target="_blank" rel="noopener">Online Retail</a>, UCI Machine Learning Repository, CC BY 4.0. Cleaned and summarised.</p>
 </main><div id="tip" hidden></div>
 <script type="module">
 const $=id=>document.getElementById(id), S='http://www.w3.org/2000/svg';
