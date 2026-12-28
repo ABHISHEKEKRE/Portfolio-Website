@@ -120,9 +120,6 @@ export const projects = {
 // The network's output nodes, top to bottom.
 export const outputs = ['betyg', 'valo', 'hive', 'retail']
 
-// What each press of Spin lands on, in order, then round again.
-export const spinOrder = ['attention', 'betyg', 'valo', 'hive', 'attention', 'retail']
-
 export const ranking = {
   ml: ['betyg', 'valo', 'retail', 'hive'],
   web: ['hive', 'betyg', 'valo', 'retail'],
