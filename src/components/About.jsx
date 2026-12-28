@@ -3,7 +3,7 @@ import { certifications, education, toolkit } from '../content.js'
 export default function About() {
   return (
     <section id="about">
-      <h2>What I am trained on</h2>
+      <h2>Education and skills</h2>
       <div className="creds">
         <div className="card">
           <h3>Education</h3>
