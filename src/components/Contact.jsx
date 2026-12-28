@@ -9,9 +9,17 @@ export default function Contact() {
         {profile.email}
       </a>
       <div className="ln2">
-        <a href={profile.linkedin}>LinkedIn</a>
-        <a href={profile.github}>GitHub</a>
-        {profile.resume && <a href={profile.resume}>Resume (PDF)</a>}
+        <a href={profile.linkedin} target="_blank" rel="noopener">
+          LinkedIn
+        </a>
+        <a href={profile.github} target="_blank" rel="noopener">
+          GitHub
+        </a>
+        {profile.resume && (
+          <a href={profile.resume} target="_blank" rel="noopener">
+            Resume (PDF)
+          </a>
+        )}
       </div>
     </footer>
   )
