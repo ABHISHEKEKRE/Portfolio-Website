@@ -57,7 +57,7 @@ export const projects = {
       },
       {
         figure: '7.5% to 4.4%',
-        text: 'drop in the share of disliked picks when choosing for a group of five',
+        text: 'fewer disliked picks when choosing for a group of five',
       },
     ],
     resultsNote: 'Measured offline on MovieLens ratings, with simulated groups.',
@@ -66,6 +66,7 @@ export const projects = {
   },
   valo: {
     name: 'Valorant agent detection',
+    phoneName: 'Valorant',
     reelWord: 'VALORANT',
     category: 'Computer vision model',
     site: '/demos/valorant/index.html',
@@ -87,7 +88,7 @@ export const projects = {
     site: null,
     code: 'https://github.com/ABHISHEKEKRE/ServeHive',
     short: 'A freelancing platform where companies post work and freelancers bid on it.',
-    text: 'A freelancing platform where companies post work, freelancers bid, and both sides chat and rate each other.',
+    text: 'A freelancing platform where companies post projects, freelancers bid on them, and both sides chat and rate each other. It has secure login (JWT) and CSRF protection.',
     uses: ['JavaScript', 'Node.js', 'Express.js', 'MongoDB'],
     image: {
       src: '/projects/servehive.jpg',
@@ -99,6 +100,7 @@ export const projects = {
   retail: {
     name: 'Online retail customer analysis',
     shortName: 'Online retail',
+    phoneName: 'Retail',
     reelWord: 'RETAIL',
     category: 'Data analysis project',
     site: '/demos/retail/index.html',
@@ -132,9 +134,12 @@ export const jobs = [
     title: 'Technical Analyst',
     dates: 'September 2026 to now',
     points: [
-      'I build Excel tools in VBA and Python that pull, check and fill in audit workpapers for investment fund audits.',
-      'I test journal entries to find unusual transactions, possible misstatements and signs of fraud.',
-      'I work with audit teams and fund managers to turn their reporting needs into automation.',
+      'Develop Excel-based automation utilities using VBA and Python to streamline audit procedures and generate standardized audit workpapers for fund management engagements, including Cayman-based funds.',
+      "Engineered an audit automation solution that reduced a client's workpaper preparation time from 12 hours to 2 hours, achieving an 83.3% reduction in audit effort.",
+      'Build and optimize Excel macros to automate data extraction, transformation, validation and population of audit workpapers, minimizing manual intervention and improving accuracy.',
+      'Perform Journal Entry Testing (JET) to identify unusual transactions, assess potential misstatements and evaluate the appropriateness of journal entries.',
+      'Assist in assessing Management Override of Controls, examining journal entries and other adjustments to identify potential fraud risks and irregularities.',
+      'Collaborate with audit teams and fund managers to understand reporting requirements and develop automation solutions aligned with audit procedures.',
     ],
     timeSaved: {
       title: "Time to prepare one client's workpapers, before and after a tool I built",
@@ -147,10 +152,15 @@ export const jobs = [
     title: 'Business Analyst Intern',
     dates: 'June to August 2026',
     points: [
-      'I ran the reporting and monitoring for an AI calling system that phones customers.',
-      'I ran a Hugging Face sentiment model on SalesTrail call transcripts, with automatic alerts for abrasive language and an archive of calls in Amazon S3.',
-      'I wrote SQL in Metabase and built QuickSight dashboards that track revenue, lead conversion and productivity for a sales floor of over 100 agents.',
-      'I automated more than 20 recurring reports, plus WhatsApp alerts, with GitHub Actions, Playwright and Twilio.',
+      'Oversaw and maintained the AI-powered outbound calling pipeline, monitoring call performance, agent interactions, operational metrics and reporting to ensure consistent execution.',
+      'Automated a call intelligence and sentiment monitoring pipeline that captures SalesTrail call transcripts, analyses conversational sentiment with a Hugging Face model, sends email and message alerts when an agent uses abrasive language, and stores transcripts and call recordings in Amazon S3 for escalation and review.',
+      'Developed automated monitoring mechanisms to identify deviations in agent communication, enabling early detection of customer dissatisfaction, policy violations and potential escalation scenarios.',
+      'Automated 20+ recurring business reports covering agent productivity, login activity, break analysis, revenue and team leader performance, improving reporting efficiency and operational visibility.',
+      'Developed complex SQL queries using Metabase to extract, transform and analyse operational datasets, tracking revenue, lead conversion, agent productivity and calling performance.',
+      'Built interactive AWS QuickSight dashboards to visualize operational KPIs for a sales floor of 100+ agents and provide management with actionable business insights.',
+      'Implemented scheduled workflow automation using GitHub Actions and browser automation using Playwright to streamline repetitive data collection and reporting processes.',
+      'Integrated Twilio WhatsApp APIs to automate WhatsApp-based notifications and communication workflows.',
+      'Analysed data from LeadSquared CRM and Ozonetel telephony systems to evaluate sales funnels, customer interactions and call-centre performance.',
     ],
   },
   {
@@ -158,8 +168,10 @@ export const jobs = [
     title: 'Sales Intern',
     dates: 'May 2026',
     points: [
-      'I brought in ₹1.54 lakh in revenue in one month.',
-      'I made more than 150 calls a day and managed my leads in LeadSquared CRM.',
+      'Generated ₹1.54 lakh in revenue within one month through customer acquisition, lead conversion and consultative sales.',
+      'Conducted 150+ outbound calls daily to engage prospective customers, understand business requirements and communicate relevant product offerings.',
+      'Managed sales pipelines, lead dispositions, customer interactions and follow-up activities using LeadSquared CRM.',
+      'Qualified prospective customers, nurtured sales leads and collaborated with internal teams to drive customer acquisition and revenue generation.',
     ],
   },
 ]
@@ -169,9 +181,7 @@ export const responsibilities = [
     company: 'Riviera 2025',
     title: 'Coordinator, VIT Vellore cultural festival',
     dates: '2025',
-    points: [
-      'I contacted over 200 local vendors and brought in ₹3.54 lakh in stall rentals for the festival.',
-    ],
+    points: ['Contacted over 200 local vendors and brought in ₹3.54 lakh in stall rentals for the festival.'],
   },
 ]
 
