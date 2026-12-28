@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if(!/(\/|\.html)$/.test(location.pathname))document.write('<base href="'+location.pathname+'/">')</script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>Online Retail Dashboard</title>
+<meta name="description" content="Interactive sales and customer dashboard for a UK online gift shop, with RFM customer segments.">
+<style>
+:root{--ink:#241019;--mute:#76535f;--line:#efcfd9;--pink:#c2185b;--soft:#ecb3c8;--bg:#fff5f8;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1160px;margin:0 auto;padding:32px 20px 60px}h1{font-size:28px;line-height:1.2;margin:0 0 6px}h2{font-size:16px;line-height:1.35;margin:0 0 2px}
+p{margin:0 0 12px}.mute{color:var(--mute);font-size:14px}a{color:var(--pink)}
+.filters{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:18px 0}
+select,button{font:inherit;color:inherit;background:#fff;border:1px solid #b98fa0;border-radius:8px;padding:7px 10px;max-width:100%}button{cursor:pointer}
+:is(button,select,a,summary,svg):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.kpis,.three{display:grid;gap:16px;margin-bottom:16px}.kpis{grid-template-columns:repeat(4,1fr)}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.kpis b{display:block;font-size:28px;line-height:1.25}
+.bar{display:grid;grid-template-columns:minmax(0,42%) 1fr;gap:10px;align-items:center;width:100%;border:0;border-radius:6px;padding:5px 4px;text-align:left;font-size:14px;background:none}
+button.bar:hover{background:var(--bg)}div.bar{cursor:default}
+#prods .bar{grid-template-columns:minmax(0,58%) 1fr}#prods .n{white-space:normal;line-height:1.25}
+.bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .t{display:flex;align-items:center;gap:6px;min-width:0}
+.bar i{display:block;height:16px;background:var(--pink);border-radius:0 4px 4px 0;min-width:2px;flex:none}.bar.off i{background:var(--soft)}
+svg{display:block;width:100%;height:240px;overflow:visible}#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:7px 10px;font-size:13px;z-index:5;max-width:280px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600}table{border-collapse:collapse;font-size:14px;margin:10px 0}th,td{text-align:left;padding:5px 14px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}.wrap{overflow-x:auto}
+[hidden]{display:none!important}@media(max-width:900px){.three{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.kpis b{font-size:23px}}
+</style></head><body><main>
+<p class="mute"><a href="/">Back to Abhishek Ekre's portfolio</a></p>
+<h1>Online gift shop: sales and customers</h1>
+<p class="mute">A UK online retailer, 1 December 2010 to 9 December 2011. Champions are 19% of the customers with an ID and bring in 64% of their revenue.</p>
+<div class="filters"><label>Country <select id="country"><option value="-1">All countries</option></select></label>
+<label>Customer segment <select id="segment"><option value="-1">All segments</option></select></label><button id="reset" hidden>Clear filters</button></div>
+<div id="error" role="alert"></div>
+<div class="kpis" aria-live="polite">
+<div class="card"><span class="mute">Revenue</span><b id="k0"></b></div><div class="card"><span class="mute">Orders</span><b id="k1"></b></div>
+<div class="card"><span class="mute">Customers with an ID</span><b id="k2"></b></div><div class="card"><span class="mute">Average order</span><b id="k3"></b></div></div>
+<div class="card" style="margin-bottom:16px"><h2>Monthly revenue</h2><p class="mute">December 2011 covers 9 days only.</p><svg id="line" role="img" tabindex="0"></svg>
+<details><summary>Show as a table</summary><div class="wrap" id="months"></div></details></div>
+<div class="three">
+<section class="card"><h2>Revenue by segment</h2><p class="mute">Share of revenue from customers with an ID. Click to filter.</p><div id="segs"></div></section>
+<section class="card"><h2>Top 10 products</h2><p class="mute">By revenue.</p><div id="prods"></div></section>
+<section class="card"><h2>Top 10 countries outside the UK</h2><p class="mute">By revenue. Click to filter.</p><div id="lands"></div></section></div>
+<details class="card"><summary>What the segments mean</summary><div class="wrap"><table><tr><th>Segment</th><th>Last order</th><th>Orders</th></tr>
+<tr><td>Champions</td><td>1-33 days ago</td><td>5 or more</td></tr><tr><td>Loyal</td><td>1-33 days ago<br>34-72 days ago</td><td>3-4<br>3 or more</td></tr>
+<tr><td>Potential loyal</td><td>1-33 days ago</td><td>2</td></tr><tr><td>New</td><td>1-33 days ago</td><td>1</td></tr><tr><td>Needs attention</td><td>34-72 days ago</td><td>1-2</td></tr>
+<tr><td>At risk</td><td>73 or more days ago</td><td>3 or more</td></tr><tr><td>Lapsed</td><td>73 or more days ago</td><td>1-2</td></tr></table></div>
+<p class="mute">These are fixed rules based on RFM (recency, frequency, monetary value), counted back from 10 December 2011. They are not a machine learning model. They were added for this dashboard and are not in the original notebook.</p></details>
+<details class="card"><summary>How the data was cleaned</summary><p style="margin-top:10px">519,777 of 541,909 rows remain. I removed duplicates, cancellations, rows with no positive quantity or price, postage and fees, and sales that were later cancelled in full. 15% of revenue has no customer ID, so it counts in the totals but not in the segment shares.</p>
+<p>The steps are in <a href="prepare_data.py">prepare_data.py</a> and <a href="build_dashboard_data.py">build_dashboard_data.py</a>.</p></details>
+<p class="mute" style="margin-top:20px">Data: Chen, D. (2015), <a href="https://archive.ics.uci.edu/dataset/352/online+retail">Online Retail</a>, UCI Machine Learning Repository, CC BY 4.0. Cleaned and summarised.</p>
+</main><div id="tip" hidden></div>
+<script type="module">
+const $=id=>document.getElementById(id), S='http://www.w3.org/2000/svg';
+const pick={c:-1,s:-1}; let D, points=[], NONE;
+const full=n=>'£'+Math.round(n).toLocaleString('en-GB');
+const short=n=>n>=1e6?'£'+(n/1e6).toFixed(2)+'M':n>=1e4?'£'+Math.round(n/1e3)+'K':full(n);
+const label=m=>new Date(m+'-01T00:00Z').toLocaleDateString('en-GB',{month:'short',year:'2-digit',timeZone:'UTC'});
+const title=t=>t.charAt(0)+t.slice(1).toLowerCase();
+function sum(rows,key,ok){const m=new Map(); for(const r of rows) if(ok(r)){const k=r[key]; m.set(k,(m.get(k)||0)+r[3])} return m}
+const top=(m,n)=>[...m].filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,n);
+const inC=r=>pick.c<0||r[0]===pick.c, inS=r=>pick.s<0||r[1]===pick.s;
+function tip(e,text){const t=$('tip'); t.textContent=text; t.hidden=false;
+  const w=t.offsetWidth; t.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-w-8))+'px'; t.style.top=Math.max(8,e.clientY-t.offsetHeight-12)+'px'}
+const hide=()=>$('tip').hidden=true;
+function bars(box,rows,opt={}){
+  const max=Math.max(...rows.map(r=>r.v),1), had=box.contains(document.activeElement)&&document.activeElement.dataset.id;
+  box.replaceChildren(...rows.map(r=>{
+    const b=document.createElement(opt.click?'button':'div'); b.className='bar'+(opt.on>=0&&opt.on!==r.id?' off':''); b.dataset.id=r.id;
+    if(opt.click){b.onclick=()=>{hide();opt.click(r.id)}; b.setAttribute('aria-pressed',opt.on===r.id)}
+    const n=document.createElement('span'); n.className='n'; n.textContent=r.name;
+    const t=document.createElement('span'); t.className='t'; const i=document.createElement('i'); i.style.width='calc((100% - 58px) * '+r.v/max+')';
+    const v=document.createElement('span'); v.textContent=r.text; t.append(i,v); b.append(n,t);
+    b.onpointermove=e=>tip(e,r.name+': '+r.tip); b.onpointerleave=hide; return b}));
+  if(!rows.length) box.textContent='No sales for this selection.';
+  if(had) box.querySelector('[data-id="'+had+'"]')?.focus();
+}
+function el(name,attrs,text){const e=document.createElementNS(S,name); for(const k in attrs) e.setAttribute(k,attrs[k]); if(text!=null) e.textContent=text; return e}
+function line(values){
+  const svg=$('line'), W=svg.clientWidth||900, H=240, L=52,R=22,T=16,B=26, max=Math.max(...values,1);
+  const raw=max/4, p=10**Math.floor(Math.log10(raw)), step=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw), hi=Math.ceil(max/step)*step;
+  const x=i=>L+i*(W-L-R)/(values.length-1), y=v=>H-B-v/hi*(H-T-B); svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.replaceChildren();
+  const axis=v=>v>=1e6?'£'+(+(v/1e6).toFixed(2))+'M':v>=1e3?'£'+(+(v/1e3).toFixed(1))+'K':'£'+(+v.toFixed(1));
+  for(let v=0;v<=hi*1.001;v+=step) svg.append(el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:v?'#f3e4ea':'#c9a9b5'}), el('text',{x:L-8,y:y(v)+4,'text-anchor':'end','font-size':12,fill:'#76535f'},axis(v)));
+  points=values.map((v,i)=>({x:x(i),y:y(v),v,m:D.months[i]})); const every=W<560?3:1, n=points.length;
+  points.forEach((q,i)=>{if(i%every===0) svg.append(el('text',{x:q.x,y:H-6,'text-anchor':'middle','font-size':12,fill:'#76535f'},label(q.m)))});
+  const path=a=>a.map((q,i)=>(i?'L':'M')+q.x+' '+q.y).join(''), st={fill:'none',stroke:'#c2185b','stroke-width':2,'stroke-linejoin':'round'};
+  svg.append(el('path',{d:path(points.slice(0,-1)),...st}), el('path',{d:path(points.slice(-2)),...st,'stroke-dasharray':'2 5'}));
+  points.forEach(q=>svg.append(el('circle',{cx:q.x,cy:q.y,r:4,fill:'#c2185b',stroke:'#fff','stroke-width':2})));
+  svg.append(el('line',{id:'hair',y1:T,y2:H-B,stroke:'#76535f','stroke-dasharray':'3 3',visibility:'hidden'}));
+  const best=points.slice(0,n-1).reduce((a,b)=>b.v>a.v?b:a);
+  svg.setAttribute('aria-label','Line chart of monthly revenue. Highest full month: '+label(best.m)+', '+full(best.v)+'. Use the left and right arrow keys to read each month.');
+}
+let at=-1;
+function point(i,e){at=i; const q=points[i], h=$('hair'); h.setAttribute('x1',q.x); h.setAttribute('x2',q.x); h.setAttribute('visibility','visible');
+  const b=$('line').getBoundingClientRect(); tip({clientX:b.left+q.x,clientY:e?e.clientY:b.top+q.y},label(q.m)+': '+full(q.v)+(i===points.length-1?' (9 days)':''))}
+function unpoint(){at=-1; $('hair')?.setAttribute('visibility','hidden'); hide()}
+$('line').onpointermove=e=>{if(!points.length) return; const x=e.clientX-$('line').getBoundingClientRect().left; let k=0; points.forEach((q,i)=>{if(Math.abs(q.x-x)<Math.abs(points[k].x-x)) k=i}); point(k,e)};
+$('line').onpointerleave=$('line').onblur=unpoint;
+$('line').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key]; if(!d||!points.length) return; e.preventDefault(); point(at<0?(d>0?0:points.length-1):Math.min(points.length-1,Math.max(0,at+d)))};
+function draw(){
+  const mine=D.sales.filter(r=>inC(r)&&inS(r)), rev=mine.reduce((a,r)=>a+r[3],0), ord=mine.reduce((a,r)=>a+r[4],0);
+  const cust=pick.c<0?D.allCustomers.reduce((a,n,i)=>a+(pick.s<0||pick.s===i?n:0),0):D.customers.reduce((a,r)=>a+(inC(r)&&inS(r)?r[2]:0),0);
+  $('k0').textContent=short(rev); $('k0').title=full(rev); $('k1').textContent=ord.toLocaleString('en-GB'); $('k2').textContent=pick.s===NONE?'Unknown':cust.toLocaleString('en-GB'); $('k3').textContent=ord?full(rev/ord):'-';
+  const m=sum(mine,2,()=>true), values=D.months.map((_,i)=>m.get(i)||0); line(values);
+  $('months').innerHTML='<table><tr><th>Month</th><th>Revenue</th></tr>'+D.months.map((k,i)=>'<tr><td>'+label(k)+(i===D.months.length-1?' (9 days)':'')+'</td><td>'+full(values[i])+'</td></tr>').join('')+'</table>';
+  const seg=top(sum(D.sales,1,r=>inC(r)&&r[1]!==NONE),9), all=seg.reduce((a,r)=>a+r[1],0);
+  bars($('segs'),seg.map(([id,v])=>({id,v,name:D.segments[id],text:v/all<.005?'<1%':Math.round(v/all*100)+'%',tip:full(v)})),{on:pick.s,click:id=>set({s:pick.s===id?-1:id})});
+  bars($('prods'),top(sum(D.items,2,r=>inC(r)&&inS(r)),10).map(([id,v])=>({id,v,name:title(D.products[id]),text:short(v),tip:full(v)})));
+  bars($('lands'),top(sum(D.sales,0,r=>inS(r)&&D.countries[r[0]]!=='United Kingdom'),10).map(([id,v])=>({id,v,name:D.countries[id],text:short(v),tip:full(v)})),{on:pick.c,click:id=>set({c:pick.c===id?-1:id})});
+  $('country').value=pick.c; $('segment').value=pick.s; $('reset').hidden=pick.c<0&&pick.s<0;
+}
+function set(p){Object.assign(pick,p); draw()}
+try{
+  const r=await fetch('data.json'); if(!r.ok) throw new Error('data.json is missing'); D=await r.json(); NONE=D.segments.indexOf('No customer ID');
+  D.countries.map((n,i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([n,i])=>$('country').add(new Option(n,i))); D.segments.forEach((n,i)=>$('segment').add(new Option(n,i)));
+  $('country').onchange=e=>set({c:+e.target.value}); $('segment').onchange=e=>set({s:+e.target.value}); $('reset').onclick=()=>{set({c:-1,s:-1});$('country').focus()};
+  draw(); let w=innerWidth; addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;draw()}});
+}catch(e){console.error(e);$('error').textContent='The dashboard did not load: '+e.message}
+</script></body></html>

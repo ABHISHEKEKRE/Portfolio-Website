@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if(!/(\/|\.html)$/.test(location.pathname))document.write('<base href="'+location.pathname+'/">')</script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>Valorant Agent Detection</title>
+<meta name="description" content="A YOLOv8 model that finds eight Valorant agents in a screenshot, running in your browser.">
+<style>
+:root{--ink:#241019;--mute:#76535f;--line:#efcfd9;--pink:#c2185b;--bg:#fff5f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 60px}h1{font-size:30px;line-height:1.2;margin:0 0 8px}p{margin:0 0 16px}
+.mute{color:var(--mute);font-size:14px}a{color:var(--pink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}
+.samples button{padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:none;cursor:pointer;width:96px;height:96px}
+.samples img{width:100%;height:100%;object-fit:cover;display:block}
+label.up{background:var(--pink);color:#fff;border-radius:8px;padding:12px 18px;cursor:pointer;font-weight:600}
+label.up:focus-within,button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+canvas{max-width:100%;border-radius:10px;border:1px solid var(--line);display:block;background:#fff}
+#status{min-height:26px;font-weight:600}progress{width:100%;accent-color:var(--pink)}
+[hidden]{display:none!important}
+</style></head><body><main>
+<p class="mute"><a href="/">Back to Abhishek Ekre's portfolio</a></p>
+<h1>Valorant agent detection</h1>
+<p>A YOLOv8 model I trained on screenshots I labelled myself. It finds eight agents: Cypher, Fade, Jett, Phoenix, Raze, Reyna, Sage and Sova.</p>
+<p class="mute">It runs in your browser, so your image never leaves your device. The first run downloads the model (44 MB).
+<a href="https://github.com/ABHISHEKEKRE/Valorant-Agent-Detection-Model">View the code</a></p>
+<div class="row samples" id="samples">
+<button aria-label="Try sample 1"><img src="sample1.jpg" alt=""></button>
+<button aria-label="Try sample 2"><img src="sample2.jpg" alt=""></button>
+<button aria-label="Try sample 3"><img src="sample3.jpg" alt=""></button>
+<label class="up">Upload a screenshot<input type="file" id="file" accept="image/*"></label></div>
+<div id="status" role="status">Pick a sample or upload a screenshot.</div>
+<progress id="bar" max="1" value="0" hidden></progress>
+<canvas id="out" hidden></canvas>
+<p class="mute" style="margin-top:28px">Sample screenshots: <a href="https://universe.roboflow.com/daniels-magonis-0pjzx/valorant-9ufcp">valorant dataset by Daniels Magonis</a>, CC BY 4.0, unchanged. Fan project, not affiliated with Riot Games.</p>
+</main>
+<script type="module">
+const CDN='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
+const PARTS=['model.part0','model.part1','model.part2'], TOTAL=44071249, SIZE=640, MIN=0.4;
+const NAMES=['Cypher','Fade','Jett','Phoenix','Raze','Reyna','Sage','Sova'];
+const COLORS=['#ffd54f','#b39ddb','#4fc3f7','#ff8a65','#ffb300','#f06292','#80cbc4','#64b5f6'];
+const $=id=>document.getElementById(id), say=t=>$('status').textContent=t;
+let ort, ready, busy=false;
+async function download(){
+  const buf=new Uint8Array(TOTAL); let at=0; $('bar').hidden=false;
+  for(const p of PARTS){
+    const r=await fetch(p); if(!r.ok) throw new Error(p+' is missing ('+r.status+')');
+    const rd=r.body.getReader();
+    for(;;){const {done,value}=await rd.read(); if(done)break; buf.set(value,at); at+=value.length; $('bar').value=at/TOTAL}
+  }
+  $('bar').hidden=true; if(at!==TOTAL) throw new Error('the model download was incomplete');
+  return buf;
+}
+async function load(){
+  say('Downloading the model...');
+  ort=await import(CDN+'ort.webgpu.min.mjs'); ort.env.wasm.wasmPaths=CDN;
+  const m=await download(); say('Starting the model...');
+  if(navigator.gpu && await navigator.gpu.requestAdapter().catch(()=>null)){
+    try{return await ort.InferenceSession.create(m,{executionProviders:['webgpu']})}catch(e){console.warn(e)}
+  }
+  return ort.InferenceSession.create(m,{executionProviders:['wasm']});
+}
+function prepare(img){
+  const s=Math.min(SIZE/img.width,SIZE/img.height), w=Math.round(img.width*s), h=Math.round(img.height*s);
+  const dx=(SIZE-w)>>1, dy=(SIZE-h)>>1, c=new OffscreenCanvas(SIZE,SIZE), g=c.getContext('2d');
+  g.fillStyle='rgb(114,114,114)'; g.fillRect(0,0,SIZE,SIZE); g.drawImage(img,dx,dy,w,h);
+  const d=g.getImageData(0,0,SIZE,SIZE).data, n=SIZE*SIZE, x=new Float32Array(3*n);
+  for(let i=0;i<n;i++){x[i]=d[4*i]/255; x[n+i]=d[4*i+1]/255; x[2*n+i]=d[4*i+2]/255}
+  return {x,s,dx,dy};
+}
+function overlap(a,b){
+  const w=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x), h=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
+  if(w<=0||h<=0) return 0; return w*h/(a.w*a.h+b.w*b.h-w*h);
+}
+function boxes(o,n,{s,dx,dy}){
+  const all=[];
+  for(let i=0;i<n;i++){
+    let k=0,p=0; for(let c=0;c<8;c++){const v=o[(4+c)*n+i]; if(v>p){p=v;k=c}}
+    if(p<MIN) continue;
+    const w=o[2*n+i]/s,h=o[3*n+i]/s; all.push({k,p,w,h,x:(o[i]-dx)/s-w/2,y:(o[n+i]-dy)/s-h/2});
+  }
+  all.sort((a,b)=>b.p-a.p); const keep=[];
+  for(const b of all) if(!keep.some(a=>a.k===b.k&&overlap(a,b)>0.7)) keep.push(b);
+  return keep;
+}
+function draw(img,found){
+  const c=$('out'), g=c.getContext('2d'); c.width=img.width; c.height=img.height; c.hidden=false; g.drawImage(img,0,0);
+  const f=Math.max(13,Math.round(img.width/50)); g.font='600 '+f+'px system-ui,sans-serif'; g.lineWidth=Math.max(2,f/7);
+  for(const b of found){
+    const t=NAMES[b.k]+' '+Math.round(b.p*100)+'%', tw=g.measureText(t).width+8;
+    g.strokeStyle=g.fillStyle=COLORS[b.k]; g.strokeRect(b.x,b.y,b.w,b.h);
+    const y=b.y>f+8?b.y-f-8:b.y; g.fillRect(b.x,y,tw,f+8); g.fillStyle='#111'; g.fillText(t,b.x+4,y+f+1);
+  }
+}
+async function run(src){
+  if(busy) return; busy=true;
+  try{
+    const img=await createImageBitmap(await (await fetch(src)).blob()); draw(img,[]);
+    ready??=load(); const net=await ready; say('Looking for agents...'); await new Promise(r=>setTimeout(r,50));
+    const p=prepare(img), t=performance.now();
+    const out=await net.run({[net.inputNames[0]]:new ort.Tensor('float32',p.x,[1,3,SIZE,SIZE])});
+    const o=out[net.outputNames[0]], found=boxes(o.data,o.dims[2],p); draw(img,found);
+    const secs=((performance.now()-t)/1000).toFixed(1);
+    say(found.length?'Found '+found.map(b=>NAMES[b.k]+' ('+Math.round(b.p*100)+'%)').join(', ')+' in '+secs+' s.':'No agents found in this image ('+secs+' s).');
+  }catch(e){ready=undefined; $('bar').hidden=true; say('That did not work: '+e.message); console.error(e)}
+  busy=false;
+}
+document.querySelectorAll('#samples button').forEach(b=>b.onclick=()=>run(b.firstElementChild.src));
+$('file').onchange=e=>{const f=e.target.files[0]; if(f) run(URL.createObjectURL(f)); e.target.value=''};
+</script></body></html>
