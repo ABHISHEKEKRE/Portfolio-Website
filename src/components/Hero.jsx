@@ -1,7 +1,16 @@
 import { useMemo } from 'react'
 import { outputs, profile, projects, skills } from '../content.js'
-import { activation, inputLabels, networkPaths, outputLabels } from '../network.js'
+import {
+  PHONE_IN,
+  PHONE_OUT,
+  activation,
+  inputLabels,
+  networkPaths,
+  outputLabels,
+  phoneInputLabels,
+} from '../network.js'
 import useReels from '../useReels.js'
+import Menu from './Menu.jsx'
 import Reels from './Reels.jsx'
 
 const IDLE_LIGHT = 0.55
@@ -36,12 +45,7 @@ export default function Hero() {
       <div className="bar">
         <h1>{profile.name}</h1>
         <p className="role">{profile.role}</p>
-        <nav aria-label="Main">
-          <a href="#work">Projects</a>
-          <a href="#experience">Work experience</a>
-          <a href="#about">Education and skills</a>
-          <a href="#contact">Contact</a>
-        </nav>
+        <Menu />
       </div>
       <div className="stage" style={{ '--ar': '1280 / 480' }}>
         <Net className="net" viewBox="0 0 1280 480" paths={nets.wide} light={light} />
@@ -67,9 +71,18 @@ export default function Hero() {
             </button>
           ))}
         </div>
-        <Net className="mob" viewBox="0 0 360 120" paths={nets.narrowIn} light={light} />
+        <div className="mob phone-in">
+          <Net viewBox={`0 0 ${PHONE_IN.width} ${PHONE_IN.height}`} paths={nets.narrowIn} light={light} />
+          {skills.map((name, i) => (
+            <span key={name} style={{ ...phoneInputLabels[i], opacity: labelOpacity(active.input(i)) }}>
+              {name}
+            </span>
+          ))}
+        </div>
         <Reels state={state} onSpin={spin} />
-        <Net className="mob" viewBox="0 0 360 120" paths={nets.narrowOut} light={light} />
+        <div className="mob phone-out">
+          <Net viewBox={`0 0 ${PHONE_OUT.width} ${PHONE_OUT.height}`} paths={nets.narrowOut} light={light} />
+        </div>
         <div className="chips">
           {outputs.map((key, i) => (
             <button
@@ -78,7 +91,7 @@ export default function Hero() {
               onClick={() => land(key)}
               style={{ opacity: labelOpacity(active.output(i)) }}
             >
-              {projects[key].shortName ?? projects[key].name}
+              {projects[key].phoneName ?? projects[key].name}
             </button>
           ))}
         </div>
